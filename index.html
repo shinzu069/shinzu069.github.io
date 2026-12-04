@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shinzu</title>
+<style>
+:root{
+  --red:#e0112b; --red-soft:#ff3b4f; --ink:#0a0607; --glass:rgba(15,6,8,.55);
+  --text:#f6e9ea; --muted:#b99a9d;
+  /* GIF-ийн зам: GIPHY-ийн линк (татаагүй, шууд дуудна) */
+  --gif:url("https://media.giphy.com/media/J0IH67u8dUWsj3xvGb/giphy.gif");
+  --avatar:url("https://media.giphy.com/media/CchzkJJ6UrQmQ/giphy.gif");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+
+/* Арын дэвсгэр: GIF + харанхуй өнгө; GIF алга бол улаан сарны градиент */
+.bg{position:fixed;inset:0;overflow:hidden;background:
+   radial-gradient(circle at 70% 25%,rgba(224,17,43,.55),transparent 30%),
+   radial-gradient(circle at 50% 120%,#2a0508,#050203 70%);}
+/* Хөдөлгөөнт үзэгдэл: 2:1 зураг дэлгэцийг бүрхэнэ, нүд дээр гэрэл */
+.scene{position:absolute;left:50%;top:50%;width:max(100vw,200vh);aspect-ratio:2/1;transform:translate(-50%,-50%);
+  transform:translate(-50%,-50%)}
+@keyframes cam{0%{transform:translate(-50%,-50%) scale(1.05)}50%{transform:translate(-48%,-51%) scale(1.15)}100%{transform:translate(-52%,-49%) scale(1.08)}}
+.scene .img{position:absolute;inset:0;background:var(--gif) center/cover no-repeat;filter:brightness(.72)}
+@keyframes flash{0%,86%,100%{filter:brightness(.72)}88%{filter:brightness(1.1) sepia(.6) hue-rotate(-40deg) saturate(3)}91%{filter:brightness(.6)}}
+.eye{position:absolute;width:2.4%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#ff2a3d 0,rgba(255,20,40,.7) 30%,transparent 70%);mix-blend-mode:screen;animation:eye 3s ease-in-out infinite}
+.eye.l{left:29.7%;top:57.4%;width:1.8%}.eye.r{left:37.1%;top:50%}
+@keyframes eye{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.8)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}}
+.fog{position:absolute;inset:-30%;pointer-events:none;opacity:.5;
+  background:radial-gradient(ellipse 30% 18% at 20% 40%,rgba(200,200,200,.18),transparent 70%),
+             radial-gradient(ellipse 35% 20% at 75% 65%,rgba(180,180,180,.15),transparent 70%),
+             radial-gradient(ellipse 25% 15% at 55% 20%,rgba(220,220,220,.12),transparent 70%);
+  animation:drift 26s linear infinite}
+.fog.b{animation-duration:40s;animation-direction:reverse;opacity:.35}
+@keyframes drift{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.rain{position:fixed;inset:0;pointer-events:none;opacity:.25;
+  background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.5) 14px 15px,transparent 15px 60px);
+  background-size:120px 240px;animation:rain .5s linear infinite}
+@keyframes rain{to{background-position:-40px 240px}}
+@media (prefers-reduced-motion:reduce){.scene,.scene .img,.eye,.fog,.rain{animation:none}}
+.bg::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(10,0,2,.6));}
+
+/* Хэрээнүүд */
+.crow{position:fixed;width:34px;opacity:.75;pointer-events:none;animation:fly linear infinite}
+@keyframes fly{from{transform:translate(-10vw,0) scale(var(--s))}to{transform:translate(110vw,-30vh) scale(var(--s))}}
+/* Бороо мэт улаан цэгүүд */
+.ember{position:fixed;top:-10px;width:3px;height:3px;border-radius:50%;background:var(--red-soft);box-shadow:0 0 8px var(--red);opacity:.7;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* Click to enter */
+#enter{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.7);backdrop-filter:blur(14px);cursor:pointer;transition:opacity .8s}
+#enter span{font-size:20px;font-weight:600;letter-spacing:.05em;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+#enter.gone{opacity:0;pointer-events:none}
+
+/* Карт */
+main{position:relative;z-index:5;height:100%;display:grid;place-items:center;padding:16px}
+.card{width:min(420px,100%);padding:34px 26px 24px;border-radius:22px;background:var(--glass);
+  border:1px solid rgba(224,17,43,.35);box-shadow:0 0 40px rgba(224,17,43,.25),inset 0 0 30px rgba(224,17,43,.08);
+  backdrop-filter:blur(10px);text-align:center;transform-style:preserve-3d;transition:transform .15s}
+.avatar{width:118px;height:118px;border-radius:50%;margin:0 auto 14px;border:3px solid var(--red);
+  background:var(--avatar) center/cover,radial-gradient(circle,#3a070c,#0b0203);box-shadow:0 0 25px var(--red);position:relative}
+.avatar::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(224,17,43,.6);animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:28px;font-weight:800;color:#fff;text-shadow:0 0 10px var(--red),0 0 24px var(--red);letter-spacing:.03em}
+.bio{min-height:22px;margin:8px 0 18px;color:var(--muted);font-size:15px}
+.bio::after{content:"|";margin-left:2px;animation:blink 1s step-end infinite;color:var(--red-soft)}
+@keyframes blink{50%{opacity:0}}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:18px}
+.links a{display:flex;align-items:center;gap:10px;padding:11px 20px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;
+  background:rgba(224,17,43,.18);border:1px solid rgba(224,17,43,.5);transition:.2s}
+.links a:hover{background:var(--red);box-shadow:0 0 22px var(--red);transform:translateY(-2px)}
+.links svg{width:22px;height:22px;fill:currentColor}
+.quote{font-size:13px;color:var(--muted);font-style:italic;border-top:1px solid rgba(224,17,43,.25);padding-top:14px}
+.meta{margin-top:12px;font-size:12px;color:#8d6f72;display:flex;justify-content:center;gap:6px;align-items:center}
+.meta svg{width:14px;height:14px;fill:currentColor}
+</style>
+</head>
+<body>
+<div class="bg"><div class="scene"><div class="img"></div></div></div>
+
+<div id="enter"><span>click to enter...</span></div>
+
+<main>
+  <div class="card" id="card">
+    <div class="avatar"></div>
+    <h1>shinzu</h1>
+    <p class="bio" id="bio"></p>
+    <div class="links">
+      <!-- IG хаягаа энд солино -->
+      <a id="ig" href="https://instagram.com/smle.222" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg>
+        <span>@smle.222</span>
+      </a>
+      <!-- Discord: дарахад хэрэглэгчийн нэрийг хуулна (User ID ирвэл discord.com/users/<ID> линк болгоно) -->
+      <a id="dc" href="#" aria-label="Discord: shinzu069">
+        <svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0015.4 3l-.6 1.3a18.3 18.3 0 00-5.6 0L8.6 3a19.7 19.7 0 00-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.9 19.9 0 006 3l1.3-2.1a12.9 12.9 0 01-2-1l.5-.4a14.2 14.2 0 0012.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 006-3c.5-5.2-.9-9.8-3.6-13.7zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+        <span id="dcText">shinzu069</span>
+      </a>
+    </div>
+    <p class="quote">“Хүнийг амьдралынх нь төгсгөлөөр бус, яаж амьдарсаар нь дүгнэдэг.”</p>
+    <div class="meta"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg><span id="views">0</span></div>
+  </div>
+</main>
+
+<script>
+// Typewriter bio
+const lines=['☆ welcome to my page ☆','instagram-аар холбогдоорой','暁 · 写輪眼'];
+let li=0,ci=0,del=false;const bio=document.getElementById('bio');
+function type(){const t=lines[li];bio.textContent=t.slice(0,ci);
+  if(!del&&ci<t.length)ci++;else if(!del){del=true;return setTimeout(type,1600)}
+  else if(ci>0)ci--;else{del=false;li=(li+1)%lines.length}
+  setTimeout(type,del?40:85)}
+// Үзэлтийн тоо (зөвхөн энэ хөтөч дээр)
+let v=0;try{v=+(localStorage.getItem('views')||0)+1;localStorage.setItem('views',v)}catch(e){v=1}
+document.getElementById('views').textContent=v.toLocaleString();
+
+document.getElementById('enter').addEventListener('click',e=>{e.currentTarget.classList.add('gone');type();});
+
+// Картыг хулганаар хазайлгах
+const card=document.getElementById('card');
+addEventListener('mousemove',e=>{const x=(e.clientX/innerWidth-.5)*10,y=(e.clientY/innerHeight-.5)*-10;
+  card.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`});
+
+// Discord нэр хуулах
+document.getElementById('dc').addEventListener('click',async e=>{e.preventDefault();const t=document.getElementById('dcText');
+  try{await navigator.clipboard.writeText('shinzu069');t.textContent='Хуулагдлаа ✓'}catch(_){t.textContent='shinzu069'}
+  setTimeout(()=>t.textContent='shinzu069',1600)});
+</script>
+</body>
+</html>
