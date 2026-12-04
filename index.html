@@ -104,7 +104,7 @@ h1{font-size:28px;font-weight:800;color:#fff;text-shadow:0 0 10px var(--red),0 0
       </a>
     </div>
     <!-- Дуу: Spotify-ийн албан ёсны тоглуулагч (1NONLY, SXMPRA — Step Back!) -->
-    <iframe class="music" title="Step Back! — Spotify" src="https://open.spotify.com/embed/track/6jdwbcH788txYS6Doy1F1j?utm_source=generator&theme=0" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    <div class="music" id="spotify"></div>
     <p class="quote">“Хүнийг амьдралынх нь төгсгөлөөр бус, яаж амьдарсаар нь дүгнэдэг.”</p>
     <div class="meta"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg><span id="views">0</span></div>
   </div>
@@ -122,7 +122,15 @@ function type(){const t=lines[li];bio.textContent=t.slice(0,ci);
 let v=0;try{v=+(localStorage.getItem('views')||0)+1;localStorage.setItem('views',v)}catch(e){v=1}
 document.getElementById('views').textContent=v.toLocaleString();
 
-document.getElementById('enter').addEventListener('click',e=>{e.currentTarget.classList.add('gone');type();});
+// Spotify: «click to enter» дарахад дуу эхэлнэ (Spotify IFrame API)
+let spCtl=null,wantPlay=false;
+window.onSpotifyIframeApiReady=api=>{
+  api.createController(document.getElementById('spotify'),
+    {uri:'spotify:track:6jdwbcH788txYS6Doy1F1j',width:'100%',height:80,theme:'dark'},
+    c=>{spCtl=c;if(wantPlay)c.play();});
+};
+document.getElementById('enter').addEventListener('click',e=>{e.currentTarget.classList.add('gone');type();
+  wantPlay=true;if(spCtl)spCtl.play();});
 
 // Картыг хулганаар хазайлгах
 const card=document.getElementById('card');
@@ -134,5 +142,6 @@ document.getElementById('dc').addEventListener('click',async e=>{e.preventDefaul
   try{await navigator.clipboard.writeText('shinzu069');t.textContent='Хуулагдлаа ✓'}catch(_){t.textContent='shinzu069'}
   setTimeout(()=>t.textContent='shinzu069',1600)});
 </script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>
